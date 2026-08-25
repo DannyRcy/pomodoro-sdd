@@ -272,16 +272,20 @@
     render();
   }
 
-  elements.startButton.addEventListener("click", startTimer);
-  elements.pauseButton.addEventListener("click", pauseTimer);
-  elements.resetButton.addEventListener("click", resetTimer);
+  function initialize() {
+    elements.startButton.addEventListener("click", startTimer);
+    elements.pauseButton.addEventListener("click", pauseTimer);
+    elements.resetButton.addEventListener("click", resetTimer);
 
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && state.timerStatus === "running") {
-      synchronizeTimer();
-    }
-  });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && state.timerStatus === "running") {
+        synchronizeTimer();
+      }
+    });
 
-  document.title = TITLE;
-  render();
+    document.title = TITLE;
+    render();
+  }
+
+  document.addEventListener("DOMContentLoaded", initialize, { once: true });
 })();
