@@ -48,7 +48,7 @@ Quedan fuera del alcance: cuentas de usuario, persistencia, historial, configura
 
 ## 5. Requisitos no funcionales
 
-- **NFR-01 Exactitud:** la cuenta atras se basara en tiempo transcurrido real, preferentemente mediante `Date.now()`, y no asumira que cada callback ocurre exactamente cada segundo.
+- **NFR-01 Exactitud:** la cuenta atras se basara en tiempo transcurrido real y no asumira que cada callback ocurre exactamente cada segundo. Se usara `performance.now()` si esta disponible, o `Date.now()` como alternativa, sin mezclar ambas referencias durante una cuenta.
 - **NFR-02 Integridad:** nunca se permitira mas de un bucle de temporizador activo.
 - **NFR-03 Determinismo:** una accion del usuario producira el mismo resultado observable desde cualquier estado equivalente.
 - **NFR-04 Rendimiento:** la interfaz debe actualizarse sin bloquear el hilo principal ni generar trabajo continuo innecesario.
@@ -58,7 +58,7 @@ Quedan fuera del alcance: cuentas de usuario, persistencia, historial, configura
 
 ## 6. Estructura de archivos esperada
 
-La raiz debe contener exactamente estos archivos de aplicacion:
+La raiz debe contener estos archivos de aplicacion:
 
 ```text
 /
@@ -68,7 +68,7 @@ La raiz debe contener exactamente estos archivos de aplicacion:
 `-- spec.md
 ```
 
-`spec.md` es la fuente de verdad documental. No se requieren imagenes, fuentes, audio ni otros recursos.
+`spec.md` es la fuente de verdad documental. Pueden existir archivos documentales del repositorio, como `readme.md`, pero no se requieren imagenes, fuentes, audio ni otros recursos y no debe existir ningun ejecutable adicional.
 
 ## 7. Modelo de estado de la aplicacion
 
@@ -87,7 +87,7 @@ El estado efimero de infraestructura puede incluir la referencia del intervalo o
 
 ## 8. Estados posibles del temporizador
 
-- **idle:** estado inicial o resultado de una transicion; el temporizador no cuenta y el tiempo esta completo para el modo actual.
+- **idle:** estado inicial o resultado de una transicion; el temporizador no cuenta y `remainingSeconds` contiene la duracion completa del modo actual.
 - **running:** el temporizador cuenta hacia cero.
 - **paused:** el temporizador no cuenta y conserva `remainingSeconds`.
 
