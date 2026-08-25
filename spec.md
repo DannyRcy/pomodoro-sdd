@@ -83,7 +83,7 @@ completedPomodoros: entero mayor o igual que 0
 
 Valores iniciales obligatorios: `mode = "work"`, `timerStatus = "idle"`, `remainingSeconds = 1500` y `completedPomodoros = 0`.
 
-El estado efimero de infraestructura puede incluir la referencia del intervalo o rafaga activa, el instante de referencia de la cuenta y el titulo original. Esos valores no forman parte de la sesion funcional y no deben persistirse.
+El estado efimero de infraestructura puede incluir la referencia del intervalo o rafaga activa, el instante de referencia de la cuenta y la referencia del temporizador de restauracion del titulo base. Esos valores no forman parte de la sesion funcional y no deben persistirse.
 
 ## 8. Estados posibles del temporizador
 
@@ -110,6 +110,8 @@ No se admite un estado `finished` persistente: llegar a cero dispara inmediatame
 | Cualquier estado + Reiniciar | `mode=work`, `timerStatus=idle`, `remainingSeconds=1500`, `completedPomodoros=0`. |
 | `work` + finalizacion | Incrementa el contador, emite notificaciones, cambia a `short-break`, establece 300 segundos y queda `idle`. |
 | `short-break` + finalizacion | Emite notificaciones, cambia a `work`, establece 1500 segundos y queda `idle`. |
+| `running` + callback tardio | Recalcula con el reloj de referencia; si el plazo ha vencido, ejecuta una sola finalizacion. |
+| `visibilitychange` a visible | Conserva el estado; si estaba `running`, sincroniza inmediatamente el display con el reloj de referencia. |
 
 Al hacer una transicion automatica, el nuevo intervalo no comienza a contar por si mismo: el usuario debe pulsar Iniciar.
 
@@ -123,21 +125,21 @@ Los botones no deben duplicar acciones por eventos `click` y teclado. Un boton p
 
 ## 12. Comportamiento exacto de Iniciar
 
-1. Si el estado es `idle` o `paused`, se registra el instante actual, se cambia a `running` y se inicia un unico mecanismo de actualizacion.
+1. Si el estado es `idle` o `paused`, se registra `deadline = now + (remainingSeconds * 1000)`, se cambia a `running` y se inicia un unico mecanismo de actualizacion. `now` debe proceder del reloj de referencia definido en NFR-01.
 2. Si el estado ya es `running`, no se altera el tiempo, el modo ni el contador, y no se crea un segundo mecanismo de actualizacion.
 3. Si el tiempo restante fuera cero por una condicion anomala, se procesara primero la finalizacion del intervalo y no se iniciara una cuenta invalida.
 
 ## 13. Comportamiento exacto de Pausar
 
-Al pulsar Pausar en `running`, se calcula el tiempo transcurrido desde la ultima referencia, se redondea el tiempo restante a segundos enteros sin mostrar valores negativos, se detiene el mecanismo de actualizacion y se cambia a `paused`. Pulsar Pausar en `idle` o `paused` no produce cambios ni notificaciones.
+Al pulsar Pausar en `running`, se sincroniza primero el tiempo y se calcula `remainingSeconds` como `max(0, ceil((deadline - now) / 1000))`. Si el plazo ya vencio, se procesa la finalizacion y no se pausa. En otro caso, se detiene el mecanismo de actualizacion y se cambia a `paused`. Pulsar Pausar en `idle` o `paused` no produce cambios ni notificaciones.
 
 ## 14. Comportamiento exacto de Reiniciar
 
-Reiniciar detiene cualquier actualizacion activa, cancela una finalizacion pendiente, restaura el modo Work, establece 25:00, pone el contador a cero, elimina el feedback visual activo y restaura el titulo original de la pestana. El resultado es `idle`. Reiniciar no produce sonido ni incrementa el contador.
+Reiniciar detiene cualquier actualizacion activa, cancela una finalizacion pendiente, restaura el modo Work, establece 25:00, pone el contador a cero, elimina el feedback visual activo y restaura el titulo base `Pomodoro`. El resultado es `idle`. Reiniciar no produce sonido ni incrementa el contador.
 
 ## 15. Comportamiento exacto al llegar a 00:00
 
-La finalizacion se procesa una sola vez cuando el tiempo transcurrido alcanza la duracion del intervalo. Se establece temporalmente el display en `00:00`, se detiene el mecanismo activo y se ejecuta la transicion correspondiente de la tabla de la seccion 10. No se permiten valores negativos ni dos transiciones por el mismo intervalo.
+La finalizacion se procesa una sola vez cuando `now >= deadline`. Primero se detiene el mecanismo activo y se establece `remainingSeconds = 0`; se representa `00:00` durante esa operacion de finalizacion. Inmediatamente despues se ejecuta la transicion correspondiente de la tabla de la seccion 10, que representa la duracion completa del nuevo modo en estado `idle`. No se permiten valores negativos ni dos transiciones por el mismo intervalo. La finalizacion se identifica por la instancia activa del intervalo, de modo que un callback antiguo no pueda finalizar el intervalo nuevo.
 
 ## 16. Reglas del contador de Pomodoros
 
@@ -149,17 +151,17 @@ La finalizacion se procesa una sola vez cuando el tiempo transcurrido alcanza la
 
 ## 17. Reglas de las notificaciones
 
-Al completar cualquier intervalo, el sistema debe: activar feedback visual, intentar emitir un tono generado mediante Web Audio API y actualizar temporalmente el titulo. El intento de audio debe ejecutarse sin promesas sin atender ni errores no controlados. Si el navegador bloquea el contexto de audio o la reproduccion falla, la aplicacion continua funcionando y el feedback visual y el titulo siguen siendo obligatorios. No se mostrara un dialogo adicional ni se solicitara permiso externo.
+Al completar cualquier intervalo, el sistema debe: activar feedback visual, intentar emitir un tono generado mediante Web Audio API y actualizar temporalmente el titulo. El tono sera una onda sinusoidal de 440 Hz con una duracion de 150 ms y volumen no superior a 0.2 en la ganancia de Web Audio. El intento de audio debe ejecutarse sin promesas sin atender ni errores no controlados. Si el navegador bloquea el contexto de audio o la reproduccion falla, la aplicacion continua funcionando y el feedback visual y el titulo siguen siendo obligatorios. No se mostrara un dialogo adicional ni se solicitara permiso externo.
 
 ## 18. Comportamiento del titulo de la pestana
 
-El titulo base sera `Pomodoro`. Al completar Work sera temporalmente `Work completado - Pomodoro`; al completar Short Break sera `Short Break terminado - Pomodoro`. Tras 3000 ms, volvera a `Pomodoro`, salvo que una nueva finalizacion reemplace el temporizador de restauracion. Reiniciar restaura inmediatamente `Pomodoro`.
+El titulo base obligatorio sera `Pomodoro`, independientemente del titulo que tuviera el documento antes de inicializar la aplicacion. Al completar Work sera temporalmente `Work completado - Pomodoro`; al completar Short Break sera temporalmente `Short Break terminado - Pomodoro`. Tras exactamente 3000 ms desde la notificacion mas reciente, volvera a `Pomodoro`; una nueva finalizacion cancela la restauracion anterior y comienza un nuevo plazo de 3000 ms. Reiniciar restaura inmediatamente `Pomodoro` y cancela cualquier restauracion pendiente.
 
 ## 19. Contratos de eventos
 
 - `DOMContentLoaded`: inicializa el estado, enlaza listeners, representa 25:00, contador 0 y controles coherentes.
 - `click` en Iniciar, Pausar o Reiniciar: ejecuta exclusivamente el contrato del boton correspondiente.
-- Evento de actualizacion del temporizador: recalcula el tiempo con reloj monotono disponible o `Date.now()`, representa el valor y detecta la finalizacion.
+- Evento de actualizacion del temporizador: un unico `setTimeout` encadenado con periodo nominal de 250 ms recalcula el tiempo con el reloj de referencia, representa el valor y detecta la finalizacion. El periodo solo controla la frecuencia de repintado; nunca determina la duracion.
 - `visibilitychange`: no pausa, reinicia ni cambia el modo; al volver a ser visible, la siguiente actualizacion debe corregir el display segun el tiempo real transcurrido.
 - Eventos de teclado nativos de botones: deben activar la accion nativa del boton sin listeners duplicados.
 
@@ -168,8 +170,8 @@ El titulo base sera `Pomodoro`. Al completar Work sera temporalmente `Work compl
 - El tiempo se muestra siempre como `MM:SS`, con dos digitos por componente.
 - El modo activo y el estado del temporizador deben ser perceptibles visualmente y mediante texto accesible.
 - El contador debe reflejar el estado inmediatamente despues de completar Work.
-- Los botones deben conservar dimensiones estables, tener etiquetas visibles y reflejar cuando una accion no cambia el estado.
-- El feedback visual de finalizacion debe durar al menos 1000 ms, no depender solo del color y no impedir usar los controles.
+- Los botones deben conservar dimensiones estables y tener etiquetas visibles. Permanecen habilitados en todos los estados; una accion sin efecto no produce cambio visual ni sonoro.
+- El feedback visual de finalizacion se mostrara mediante una clase o atributo de estado y un mensaje textual accesible durante exactamente 3000 ms, salvo que una nueva finalizacion lo reinicie o Reiniciar lo cancele. No dependera solo del color ni impedira usar los controles.
 - La representacion debe escapar cualquier entrada dinamica; no existe entrada de usuario que deba interpretarse como HTML.
 
 ## 21. Requisitos de accesibilidad
@@ -178,14 +180,14 @@ El titulo base sera `Pomodoro`. Al completar Work sera temporalmente `Work compl
 2. Usar `button` real para cada control, con nombre accesible y foco visible.
 3. Asociar el display del tiempo y del contador con etiquetas visibles.
 4. Exponer cambios importantes con una region `aria-live="polite"`, sin anunciar cada segundo de forma intrusiva.
-5. Mantener contraste suficiente, no depender unicamente del color y respetar `prefers-reduced-motion`.
+5. Mantener contraste minimo WCAG 2.1 AA de 4.5:1 para texto normal y 3:1 para texto grande y componentes de interfaz, no depender unicamente del color y respetar `prefers-reduced-motion`.
 6. Permitir completar las acciones principales mediante teclado y mantener un orden de foco logico.
 
 ## 22. Requisitos responsive
 
 - El contenido se adaptara a pantallas de 320 px o mas sin desplazamiento horizontal.
 - En movil, el tiempo y los controles seran legibles y accionables con separacion suficiente.
-- En escritorio, la vista podra centrarse en una columna de ancho limitado sin estirar innecesariamente el display.
+- En escritorio, la vista se centrara en una columna de ancho limitado y el display no se estirara innecesariamente.
 - No se usaran medidas que provoquen que el texto, botones o contador se solapen al cambiar el ancho.
 
 ## 23. Manejo de errores
@@ -226,7 +228,7 @@ La implementacion se acepta solo si:
 | ID | Preparacion y accion | Resultado esperado |
 | --- | --- | --- |
 | CP-01 | Cargar `index.html`. | Work, 25:00, contador 0, estado idle. |
-| CP-02 | Pulsar Iniciar una vez. | Estado running y el tiempo disminuye aproximadamente un segundo por segundo real. |
+| CP-02 | Pulsar Iniciar y avanzar un reloj de prueba exactamente 2000 ms. | Estado running y `remainingSeconds=1498`, mostrado como 24:58, siempre que no se haya pulsado Pausar ni Reiniciar. |
 | CP-03 | Pulsar Iniciar tres veces mientras corre. | Sigue existiendo una sola cuenta y no se altera el tiempo por los clics extra. |
 | CP-04 | Iniciar y pulsar Pausar. | Estado paused y se conserva el tiempo restante. |
 | CP-05 | Pulsar Pausar estando paused. | Ningun cambio ni sonido. |

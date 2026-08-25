@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Temporizador Pomodoro para una sesion de trabajo.">
+  <title>Pomodoro</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <p class="eyebrow">Gestion del tiempo</p>
+    <h1>Pomodoro</h1>
+    <p class="intro">Trabaja con atencion, descansa a tiempo.</p>
+  </header>
+
+  <main>
+    <section class="timer-panel" aria-labelledby="mode-label">
+      <div class="mode-row">
+        <p class="mode-kicker">Intervalo actual</p>
+        <p id="timer-status" class="status-pill" role="status">En espera</p>
+      </div>
+      <h2 id="mode-label">Work</h2>
+      <p id="timer-display" class="timer-display" role="timer" aria-label="Tiempo restante: 25 minutos y 0 segundos" aria-live="off">25:00</p>
+      <p id="completion-feedback" class="completion-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+
+      <div class="controls" aria-label="Controles del temporizador">
+        <button id="start-button" class="button button-primary" type="button">Iniciar</button>
+        <button id="pause-button" class="button button-secondary" type="button">Pausar</button>
+        <button id="reset-button" class="button button-quiet" type="button">Reiniciar</button>
+      </div>
+    </section>
+
+    <section class="session-summary" aria-labelledby="summary-heading">
+      <p class="summary-label" id="summary-heading">Pomodoros completados</p>
+      <p id="pomodoro-count" class="summary-count" aria-describedby="summary-heading">0</p>
+      <p class="summary-detail">En esta sesion</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Un intervalo cada vez.</p>
+  </footer>
+</body>
+</html>

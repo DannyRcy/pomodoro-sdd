@@ -1,0 +1,299 @@
+:root {
+  color-scheme: light;
+  --ink: #1e2a2b;
+  --muted: #657273;
+  --paper: #f5f1e8;
+  --panel: #fffdf8;
+  --line: #d9d3c7;
+  --accent: #d75b3f;
+  --accent-dark: #a83f2b;
+  --teal: #277c78;
+  --teal-dark: #1b5d5a;
+  --shadow: 0 22px 60px rgba(46, 42, 32, 0.13);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--paper);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background:
+    linear-gradient(135deg, rgba(255, 253, 248, 0.72), rgba(245, 241, 232, 0.94)),
+    repeating-linear-gradient(45deg, rgba(39, 124, 120, 0.035) 0 1px, transparent 1px 12px);
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header,
+main,
+.site-footer {
+  width: min(100% - 2rem, 58rem);
+  margin-inline: auto;
+}
+
+.site-header {
+  padding: clamp(2.5rem, 8vw, 5.5rem) 0 2rem;
+}
+
+.eyebrow,
+.mode-kicker,
+.summary-label,
+.summary-detail,
+.site-footer p {
+  margin: 0;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  color: var(--accent-dark);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  max-width: 10ch;
+  margin-bottom: 0.75rem;
+  font-size: clamp(2.8rem, 8vw, 5.6rem);
+  line-height: 0.94;
+  font-weight: 400;
+}
+
+.intro {
+  max-width: 32rem;
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.38fr);
+  align-items: stretch;
+  gap: 1rem;
+  flex: 1;
+}
+
+.timer-panel,
+.session-summary {
+  border: 1px solid var(--line);
+  background: rgba(255, 253, 248, 0.88);
+  box-shadow: var(--shadow);
+}
+
+.timer-panel {
+  min-width: 0;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  border-top: 0.4rem solid var(--accent);
+}
+
+.mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mode-kicker,
+.summary-label,
+.summary-detail {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.status-pill {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  color: var(--teal-dark);
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+h2 {
+  margin: clamp(2rem, 6vw, 4rem) 0 0.25rem;
+  color: var(--teal-dark);
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 400;
+}
+
+.timer-display {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  font-size: clamp(4rem, 13vw, 8.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.completion-feedback {
+  min-height: 1.5rem;
+  margin: 1rem 0 0;
+  color: var(--accent-dark);
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.timer-panel.is-complete {
+  border-top-color: var(--teal);
+}
+
+.timer-panel.is-complete .timer-display {
+  color: var(--teal-dark);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 2rem;
+}
+
+.button {
+  min-height: 3rem;
+  padding: 0.75rem 1.1rem;
+  border: 2px solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.button-primary {
+  color: #fffdf8;
+  background: var(--accent);
+}
+
+.button-secondary {
+  color: var(--teal-dark);
+  border-color: var(--teal);
+  background: transparent;
+}
+
+.button-quiet {
+  color: var(--ink);
+  border-color: var(--line);
+  background: transparent;
+}
+
+.button:hover {
+  border-color: var(--ink);
+}
+
+.button-primary:hover {
+  background: var(--accent-dark);
+}
+
+.button-secondary:hover {
+  color: #fffdf8;
+  background: var(--teal);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.session-summary {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem;
+  background: var(--teal-dark);
+  color: #f4f1e8;
+  box-shadow: none;
+}
+
+.session-summary .summary-label,
+.session-summary .summary-detail {
+  color: #d7e6df;
+}
+
+.summary-count {
+  margin: 1rem 0 0.35rem;
+  color: #fffdf8;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  font-size: clamp(4rem, 10vw, 7rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.site-footer {
+  padding: 2rem 0;
+}
+
+.site-footer p {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+@media (max-width: 42rem) {
+  main {
+    grid-template-columns: 1fr;
+  }
+
+  .session-summary {
+    min-height: 10rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .site-header,
+  main,
+  .site-footer {
+    width: min(100% - 1.25rem, 58rem);
+  }
+
+  .timer-panel {
+    padding: 1.25rem;
+  }
+
+  .mode-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
